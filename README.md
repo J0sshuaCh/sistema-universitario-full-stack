@@ -169,6 +169,7 @@ npx newman run postman/SistemaUniversitario.postman_collection.json
 ## 9. Documentación adicional
 
 - [`docs/INFORME.md`](docs/INFORME.md): informe con pruebas y respuestas al cuestionario.
+- [`docs/INFORME-Grupo04.pdf`](docs/INFORME-Grupo04.pdf): informe en PDF listo para entregar.
 - [`postman/SistemaUniversitario.postman_collection.json`](postman/SistemaUniversitario.postman_collection.json): colección para probar la API.
 
 ## 10. Equipo

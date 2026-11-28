@@ -41,33 +41,7 @@ La aplicación fue ejecutada y verificada de extremo a extremo contra PostgreSQL
 
 ## 2. Arquitectura
 
-```mermaid
-flowchart LR
-  subgraph Cliente["Navegador · React + Vite :5173"]
-    UI["Páginas y componentes"]
-    CTX["AuthContext"]
-    RED["estudianteReducer"]
-    SRV["services/ fetch<br/>credentials: include"]
-  end
-
-  subgraph Servidor["Spring Boot :8081"]
-    SEC["Spring Security<br/>CORS · sesión · roles"]
-    CTRL["Controllers REST"]
-    SVC["Services + DTOs"]
-    JPA["Spring Data JPA"]
-  end
-
-  DB[("PostgreSQL<br/>sistema_universitario")]
-
-  UI --> CTX
-  UI --> RED
-  UI --> SRV
-  SRV -- "JSON + cookie JSESSIONID" --> SEC
-  SEC --> CTRL
-  CTRL --> SVC
-  SVC --> JPA
-  JPA --> DB
-```
+![Diagrama de arquitectura del sistema](diagrama-arquitectura.png)
 
 **Flujo de una petición autenticada**
 
