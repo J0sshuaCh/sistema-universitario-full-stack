@@ -1,0 +1,30 @@
+# ===== Dependencias y compilados =====
+backend/target/
+frontend-universidad/node_modules/
+frontend-universidad/dist/
+frontend-universidad/dist-ssr/
+*.log
+
+# ===== Variables de entorno y secretos =====
+.env
+.env.local
+.env.*.local
+frontend-universidad/.env
+
+# ===== IDE y sistema =====
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Playwright / evidencias temporales =====
+.playwright-mcp/
+*.cookies.txt
+cookies.txt
+
+# ===== Archivos del taller (no versionar credenciales) =====
+backend/backend.log
+backend/backend.err

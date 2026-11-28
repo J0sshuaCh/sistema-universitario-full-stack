@@ -1,0 +1,285 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-0000-4000-8000-sistemauniversitario",
+    "name": "Sistema Universitario · API",
+    "description": "Pruebas de autenticación por sesión (JSESSIONID), CRUD de estudiantes, cursos y calificaciones. Postman guarda automáticamente la cookie de sesión.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081/api"
+    },
+    {
+      "key": "estudianteId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Autenticación",
+      "item": [
+        {
+          "name": "Login ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Login exitoso (200)', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve rol ADMIN', () => pm.expect(pm.response.json().rol).to.eql('ROLE_ADMIN'));",
+                  "pm.test('Cookie JSESSIONID presente', () => pm.expect(pm.cookies.has('JSESSIONID')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Sesión actual (/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Sesión activa (200)', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "Login con credenciales inválidas (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Credenciales rechazadas (401)', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"incorrecta\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Estudiantes (ADMIN)",
+      "item": [
+        {
+          "name": "Listar estudiantes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Lista obtenida (200)', () => pm.response.to.have.status(200));",
+                  "pm.test('Respuesta es un arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/estudiantes", "host": ["{{baseUrl}}"], "path": ["estudiantes"] }
+          }
+        },
+        {
+          "name": "Crear estudiante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Creado (201)', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('estudianteId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"20240999\",\n  \"nombre\": \"Estudiante\",\n  \"apellido\": \"De Prueba\",\n  \"correo\": \"estudiante.prueba@universidad.edu.pe\",\n  \"carrera\": \"Ingeniería de Sistemas\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/estudiantes", "host": ["{{baseUrl}}"], "path": ["estudiantes"] }
+          }
+        },
+        {
+          "name": "Actualizar estudiante",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"20240999\",\n  \"nombre\": \"Estudiante\",\n  \"apellido\": \"De Prueba\",\n  \"correo\": \"estudiante.prueba@universidad.edu.pe\",\n  \"carrera\": \"Ingeniería de Software\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/estudiantes/{{estudianteId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["estudiantes", "{{estudianteId}}"]
+            }
+          }
+        },
+        {
+          "name": "Eliminar estudiante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Eliminado (200)', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/estudiantes/{{estudianteId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["estudiantes", "{{estudianteId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Cursos y calificaciones",
+      "item": [
+        {
+          "name": "Listar cursos",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/cursos", "host": ["{{baseUrl}}"], "path": ["cursos"] }
+          }
+        },
+        {
+          "name": "Login DOCENTE",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"docente\",\n  \"password\": \"docente123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Listar calificaciones (DOCENTE)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/calificaciones", "host": ["{{baseUrl}}"], "path": ["calificaciones"] }
+          }
+        },
+        {
+          "name": "Registrar calificación (DOCENTE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Creada (201)', () => pm.response.to.have.status(201));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteId\": 1,\n  \"cursoId\": 1,\n  \"nota\": 18.5,\n  \"tipoEvaluacion\": \"Examen Final\",\n  \"observacion\": \"Registro de prueba\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/calificaciones", "host": ["{{baseUrl}}"], "path": ["calificaciones"] }
+          }
+        },
+        {
+          "name": "Login ESTUDIANTE",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"estudiante\",\n  \"password\": \"estudiante123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Mis calificaciones (ESTUDIANTE)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/calificaciones", "host": ["{{baseUrl}}"], "path": ["calificaciones"] }
+          }
+        },
+        {
+          "name": "Mi perfil (ESTUDIANTE)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/estudiantes/mi-perfil",
+              "host": ["{{baseUrl}}"],
+              "path": ["estudiantes", "mi-perfil"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Cierre de sesión",
+      "item": [
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Sesión cerrada (200)', () => pm.response.to.have.status(200));",
+                  "const setCookie = pm.response.headers.get('Set-Cookie') || '';",
+                  "pm.test('Cookie JSESSIONID expirada', () => pm.expect(setCookie).to.include('Max-Age=0'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        },
+        {
+          "name": "Verificar sesión invalidada (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["pm.test('Cookie invalidada (401)', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    }
+  ]
+}
